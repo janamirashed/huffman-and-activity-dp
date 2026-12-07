@@ -1,6 +1,7 @@
 package activity;
 
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -15,20 +16,23 @@ public class Main {
     private static final String STUDENT_ID = "23010359";
 
     public static void main(String[] args) {
+        // verify that an input file path was provided
         if (args.length < 1) {
             System.err.println("Usage: java -jar activity_<id>.jar <absolute_path_to_input_file>");
             System.exit(1);
         }
 
+        // resolve input and output paths in the same directory
         Path inputPath = Paths.get(args[0]);
         Path outputPath = buildOutputPath(inputPath);
 
         try {
+            // read activities, compute max weight, and write the result to disk
             List<Activity> activities = readInput(inputPath);
             WeightedActivitySelector selector = new WeightedActivitySelector();
             long maxWeight = selector.solve(activities);
 
-            // todo: write maxWeight into outputPath
+            Files.writeString(outputPath, maxWeight + System.lineSeparator());
             System.out.println("Output path: " + outputPath);
             System.out.println("Max weight: " + maxWeight);
         } catch (IOException e) {
@@ -37,6 +41,7 @@ public class Main {
         }
     }
 
+    // parse activity count n followed by n (start, finish, weight) lines
     private static List<Activity> readInput(Path inputPath) throws IOException {
         List<Activity> activities = new ArrayList<>();
         try (Scanner scanner = new Scanner(inputPath)) {
