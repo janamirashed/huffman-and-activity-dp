@@ -1,0 +1,1 @@
+ABRACADABRA! This is a small sample file for testing Huffman compression.

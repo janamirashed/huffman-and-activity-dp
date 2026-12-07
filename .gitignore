@@ -1,0 +1,22 @@
+# Build outputs
+build/
+dist/
+*.class
+*.jar
+
+# Generated test/run artifacts
+*.out
+*.hc
+extracted.*
+
+# Large datasets for report experiments
+gbbct10_old.seq
+*.seq
+*.gz
+*.7z
+
+# IDE / OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
