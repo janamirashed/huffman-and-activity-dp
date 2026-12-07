@@ -16,9 +16,20 @@ public class BitInputStream implements Closeable {
         this.numBitsRemaining = 0;
     }
 
+    // returns the next bit (0 or 1), or -1 when we reach end of stream
     public int readBit() throws IOException {
-        // todo: read a new byte when numBitsRemaining reaches 0
-        throw new UnsupportedOperationException("BitInputStream.readBit is not implemented yet.");
+        // load a fresh byte when all 8 bits of the current one have been read
+        if (numBitsRemaining == 0) {
+            currentByte = in.read();
+            if (currentByte == -1) {
+                return -1;
+            }
+            numBitsRemaining = 8;
+        }
+
+        // read from most-significant bit (index 7) down to least-significant bit (index 0)
+        numBitsRemaining--;
+        return (currentByte >> numBitsRemaining) & 1;
     }
 
     @Override
@@ -26,3 +37,10 @@ public class BitInputStream implements Closeable {
         in.close();
     }
 }
+
+/*
+ * Example: reading byte 10100000:
+ *   1st readBit() -> numBitsRemaining = 7 -> (10100000 >> 7) & 1 = 1
+ *   2nd readBit() -> numBitsRemaining = 6 -> (10100000 >> 6) & 1 = 0
+ *   3rd readBit() -> numBitsRemaining = 5 -> (10100000 >> 5) & 1 = 1
+ */
