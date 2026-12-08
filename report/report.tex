@@ -1,0 +1,80 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{parskip}
+
+\title{\textbf{CSE321: Design and Analysis of Algorithms} \\ Assignment 2: Huffman Compression Report}
+\author{\textbf{Jana Rashed} --- Student ID: 23010359}
+\date{December 8, 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Overview}
+We tested our $n$-byte Huffman program (\texttt{huffman\_23010359.jar}) for $n = 1, 2, 3, 4, 5$ and compared it with 7-Zip (\texttt{7z 26.00}). The compression ratio is defined as:
+\[
+\text{Compression Ratio} = \frac{\text{Compressed File Size}}{\text{Original File Size}}
+\]
+A ratio below $1.0$ means the file got smaller; a ratio above $1.0$ means the file got larger.
+
+\textbf{Test files:}
+\begin{itemize}
+    \item \texttt{gbbct10\_old.seq} (uncompressed NIH genetic sequence file): \textbf{496,612,972 bytes}
+    \item \texttt{Lecture\_7.pdf} (Greedy Algorithms lecture PDF): \textbf{726,100 bytes}
+\end{itemize}
+All $n = 1 \dots 5$ runs were decompressed and checked byte-for-byte against the originals.
+
+\section{Results}
+
+\begin{table}[ht!]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\caption{Compression ratios ($\text{compressed} / \text{original}$) for $n = 1 \dots 5$ vs.\ 7-Zip.}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+File & Original (B) & $n=1$ & $n=2$ & $n=3$ & $n=4$ & $n=5$ & 7-Zip \\
+\midrule
+\texttt{gbbct10\_old.seq} & 496,612,972 & 0.506652 & 0.419832 & 0.376253 & \textbf{0.355265} & 0.393767 & \textbf{0.233164} \\
+\texttt{Lecture\_7.pdf}    & 726,100     & \textbf{0.946462} & 1.562398 & 2.703356 & 2.310785 & 1.959693 & \textbf{0.701646} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht!]
+\centering
+\small
+\caption{Compression and decompression times (ms) and 7-Zip compressed sizes.}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{\texttt{gbbct10\_old.seq}} & \multicolumn{2}{c}{\texttt{Lecture\_7.pdf}} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+Method & Compress (ms) & Decompress (ms) & Compress (ms) & Decompress (ms) \\
+\midrule
+Huffman ($n=1$) & 37,692 & 13,601 & 136 & 52 \\
+Huffman ($n=2$) & 29,143 & 8,615  & 272 & 79 \\
+Huffman ($n=3$) & 27,140 & 7,666  & 286 & 86 \\
+Huffman ($n=4$) & 25,512 & 11,100 & 215 & 67 \\
+Huffman ($n=5$) & 38,111 & 14,755 & 213 & 58 \\
+7-Zip size      & \multicolumn{2}{c}{115,792,346 bytes} & \multicolumn{2}{c}{509,465 bytes} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Observations}
+
+\begin{itemize}
+    \item \textbf{Why grouping helps on \texttt{gbbct10\_old.seq} up to $n=4$:}
+    This file is plain text with many repeated patterns (spaces, DNA letters, and record labels). Grouping $n$ bytes together lets Huffman assign short codes to common multi-byte patterns instead of one byte at a time, improving the ratio from $0.5067$ ($n=1$) to $0.3553$ ($n=4$). At $n=5$, the ratio gets worse ($0.3938$) because there are many more unique 5-byte chunks, so storing the Huffman tree in the file header takes much more space.
+
+    \item \textbf{Why \texttt{Lecture\_7.pdf} gets larger for $n \ge 2$:}
+    PDF files already compress most of their internal data, so their bytes look nearly random with few repeats. For $n=1$, there are at most $256$ possible byte values, so the tree header is tiny and the file shrinks slightly ($0.9465$). For $n \ge 2$, almost every $n$-byte chunk is unique, so the stored Huffman tree becomes larger than the original file (peaking at $2.7034$ for $n=3$, then dropping slightly at $n=4, 5$ because fewer total chunks are created).
+
+    \item \textbf{Why 7-Zip compresses better on both files:}
+    Our program only counts fixed-size $n$-byte chunks and rounds each code to a whole number of bits. 7-Zip searches for repeated sequences of \emph{any} length across the file and uses a more flexible coding method that does not need to store a large tree of multi-byte chunks, reaching $0.2332$ on \texttt{gbbct10\_old.seq} and $0.7016$ on \texttt{Lecture\_7.pdf}.
+\end{itemize}
+
+\end{document}
