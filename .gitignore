@@ -3,6 +3,7 @@ build/
 dist/
 *.class
 *.jar
+!submissions/*.jar
 
 # Generated test/run artifacts
 *.out
