@@ -11,6 +11,7 @@ import java.nio.file.Paths;
  * decompress: java -jar huffman_<id>.jar d <file>
  */
 public class Main {
+    // for file output file name later on
     private static final String STUDENT_ID = "23010359";
 
     public static void main(String[] args) {
@@ -19,12 +20,12 @@ public class Main {
             System.exit(1);
         }
 
-        String mode = args[0];
+        String mode = args[0]; // c for compression d for decompression
         Path inputPath = Paths.get(args[1]);
 
         try {
             if ("c".equals(mode)) {
-                if (args.length < 3) {
+                if (args.length < 3) { // no bytes given for size of chunk
                     printUsage();
                     System.exit(1);
                 }
@@ -75,13 +76,14 @@ public class Main {
     private static Path buildDecompressedPath(Path inputPath) {
         String fileName = inputPath.getFileName().toString();
         String baseName = fileName.endsWith(".hc")
-                ? fileName.substring(0, fileName.length() - 3)
+                ? fileName.substring(0, fileName.length() - 3) // chops off last 3 ".hc"
                 : fileName;
         String outName = "extracted." + baseName;
         Path parent = inputPath.getParent();
-        return (parent == null) ? Paths.get(outName) : parent.resolve(outName);
+        return (parent == null) ? Paths.get(outName) : parent.resolve(outName); // saves back in parent directory
     }
 
+    // util method for giving user a hint :)
     private static void printUsage() {
         System.err.println("Usage:");
         System.err.println("  Compress:   java -jar huffman_<id>.jar c <absolute_path_to_input_file> <n>");

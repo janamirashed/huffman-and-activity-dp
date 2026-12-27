@@ -4,14 +4,14 @@ import java.util.Arrays;
 
 // node for the huffman tree: leaves hold an n-byte symbol, internal nodes hold null
 public class HuffmanNode implements Comparable<HuffmanNode> {
-    private final byte[] symbol; // n-byte chunk (only set on leaf nodes)
+    private final byte[] symbol; // n-byte chunk (only set on leaf nodes) for ex: "AB" for n = 2
     private final long frequency; // how often this symbol (or subtree) appears
     private final HuffmanNode left;
     private final HuffmanNode right;
 
     // constructor for leaf nodes: stores the actual n-byte symbol and its count
     public HuffmanNode(byte[] symbol, long frequency) {
-        this.symbol = (symbol == null) ? null : Arrays.copyOf(symbol, symbol.length);
+        this.symbol = (symbol == null) ? null : Arrays.copyOf(symbol, symbol.length); // just for safety
         this.frequency = frequency;
         this.left = null;
         this.right = null;
@@ -20,7 +20,7 @@ public class HuffmanNode implements Comparable<HuffmanNode> {
     // constructor for internal nodes: merges two smaller nodes (no symbol stored)
     public HuffmanNode(long frequency, HuffmanNode left, HuffmanNode right) {
         this.symbol = null;
-        this.frequency = frequency;
+        this.frequency = frequency; // sum of freqs of children
         this.left = left;
         this.right = right;
     }

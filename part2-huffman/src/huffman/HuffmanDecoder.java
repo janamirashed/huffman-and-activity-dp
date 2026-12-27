@@ -23,7 +23,7 @@ public class HuffmanDecoder {
             long originalSize = dataIn.readLong();
             dataIn.readInt(); // groupSize (stored in header for reference)
 
-            if (originalSize == 0) {
+            if (originalSize == 0) { // file was already empty
                 return;
             }
 
@@ -34,10 +34,10 @@ public class HuffmanDecoder {
             try (BitInputStream bitIn = new BitInputStream(bufferedIn)) {
                 long bytesWritten = 0;
 
-                // special case: file had only 1 unique symbol
+                // special case: file had only 1 unique symbol (no left no right)
                 if (root.isLeaf()) {
                     byte[] symbol = root.getSymbol();
-                    while (bytesWritten < originalSize) {
+                    while (bytesWritten < originalSize) { // keep repeating the same symbol until done
                         if (bitIn.readBit() == -1) {
                             throw new EOFException("Unexpected end of compressed stream.");
                         }
@@ -82,13 +82,21 @@ public class HuffmanDecoder {
 }
 
 /*
- * Example (restoring "ABABABC" = 7 bytes from payload 11100000):
- *   1. Read header: originalSize=7, groupSize=2
- *   2. readTree rebuilds: 0 (internal) -> left leaf "C", right leaf "AB"
- *   3. Read bits via BitInputStream (0 = left, 1 = right):
- *        bit 1 -> leaf "AB" (bytesWritten = 2)
- *        bit 1 -> leaf "AB" (bytesWritten = 4)
- *        bit 1 -> leaf "AB" (bytesWritten = 6)
- *        bit 0 -> leaf "C"  (bytesWritten = 7)
- *   4. bytesWritten == originalSize (7), so loop stops and ignores trailing 0000
+ * Walkthrough example (restoring "ABABABC" = 7 bytes, n = 2):
+ *
+ *   What the .hc file contains in order:
+ *     [originalSize = 7] [groupSize = 2] [tree: 0, 1+1+'C', 1+2+"AB"] [bits: 11100000]
+ *
+ *   What HuffmanDecoder does step by step:
+ *     1. Read header: originalSize = 7, then skip groupSize = 2
+ *     2. readTree reads 0, 1+1+'C', 1+2+"AB" and rebuilds:
+ *              (root)
+ *              /    \
+ *            "C"    "AB"
+ *     3. Read bits one by one via BitInputStream (0 = go left, 1 = go right):
+ *          bit 1 -> right -> leaf "AB" -> write "AB" (bytesWritten = 2)
+ *          bit 1 -> right -> leaf "AB" -> write "AB" (bytesWritten = 4)
+ *          bit 1 -> right -> leaf "AB" -> write "AB" (bytesWritten = 6)
+ *          bit 0 -> left  -> leaf "C"  -> write "C"  (bytesWritten = 7)
+ *     4. bytesWritten == originalSize (7), so the loop stops and ignores the trailing 0000 padding
  */
